@@ -9,8 +9,8 @@ for s in range(64):
   if 0<=t<64 and((d in(7,-9)and f>a)or(d in(9,-7)and f<a)):S[s].append(t)
   l=s+2*d
   if 0<=l<64 and((d in(7,-9)and f>b)or(d in(9,-7)and f<b)):J[s].append((s+d,l))
-I=10**6;W=99999;C=25000;N=[0];T={}
-class A(Exception):pass
+I=10**6;W=99999;C=30000;N=[0];T={};A=[]
+class X(Exception):pass
 def D(b,s,p,pa,ta,o):
  f=False
  for m,l in J[s]:
@@ -18,47 +18,44 @@ def D(b,s,p,pa,ta,o):
   if p==1 and d not in(14,18):continue
   if p==3 and d not in(-14,-18):continue
   if b[m]and(b[m]<=2)!=(p<=2)and b[l]==0:
-   f=True;v=b[m];b[m]=0;b[s]=0;b[l]=p
-   if(p==1 and l>=56)or(p==3 and l<8):o.append((pa+[l],ta+[(m,v)]))
-   else:D(b,l,p,pa+[l],ta+[(m,v)],o)
-   b[m]=v;b[s]=p;b[l]=0
- if not f and ta:o.append((pa,ta))
+   f=True;v=b[m];b[m]=0;b[s]=0;b[l]=p;pa.append(l);ta.append((m,v))
+   if(p==1 and l>=56)or(p==3 and l<8):o.append((pa[:],ta[:]))
+   else:D(b,l,p,pa,ta,o)
+   pa.pop();ta.pop();b[m]=v;b[s]=p;b[l]=0
+ if not f and ta:o.append((pa[:],ta[:]))
 def G(b,side,c=False):
  o=[]
- for s in range(64):
+ for s in A:
   p=b[s]
-  if side==0 and p not in(1,2):continue
-  if side==1 and p not in(3,4):continue
+  if(side==0 and p>2)or(side==1 and p<3):continue
   D(b,s,p,[s],[],o)
  if o or c:return o
  m=[]
- for s in range(64):
+ for s in A:
   p=b[s]
-  if side==0 and p not in(1,2):continue
-  if side==1 and p not in(3,4):continue
+  if(side==0 and p>2)or(side==1 and p<3):continue
   d=(7,9)if p==1 else((-7,-9)if p==3 else(7,9,-7,-9))
   for t in S[s]:
    if t-s in d and b[t]==0:m.append(([s,t],[]))
  return m
 def Y(b,mo):
- pa,ta=mo;p=b[pa[0]];b[pa[0]]=0
- for c,v in ta:b[c]=0
- e=pa[-1];b[e]=2 if p==1 and e>=56 else(4 if p==3 and e<8 else p)
+ pa,ta=mo;p=b[pa[0]];b[pa[0]]=0;A.remove(pa[0])
+ for c,v in ta:b[c]=0;A.remove(c)
+ e=pa[-1];b[e]=2 if p==1 and e>=56 else(4 if p==3 and e<8 else p);A.append(e)
  return p
 def U(b,mo,p):
- pa,ta=mo;b[pa[-1]]=0
- for c,v in ta:b[c]=v
- b[pa[0]]=p
+ pa,ta=mo;b[pa[-1]]=0;A.remove(pa[-1])
+ for c,v in ta:b[c]=v;A.append(c)
+ A.append(pa[0]);b[pa[0]]=p
 def V(b):
  m=0;p=0;n=0;K=[0,0,2,4,7,11,16,0]
- for i,x in enumerate(b):
-  if x:
-   n+=1;r=i>>3;f=i&7;c=1 if x<3 else-1
-   if x&1:
-    a=r if c>0 else 7-r;m+=c*100
-    p+=c*(K[a]+(3 if 2<=r<=5 and 2<=f<=5 else 0)-(f in(0,7)))
-   else:
-    m+=c*130;p+=c*(3*(min(f,7-f)+min(r,7-r))-6)
+ for i in A:
+  x=b[i];n+=1;r=i>>3;f=i&7;c=1 if x<3 else-1
+  if x&1:
+   a=r if c>0 else 7-r;m+=c*100
+   p+=c*(K[a]+(3 if 2<=r<=5 and 2<=f<=5 else 0)-(f in(0,7)))
+  else:
+   m+=c*130;p+=c*(3*(min(f,7-f)+min(r,7-r))-6)
  return m+p+m*(24-n)//96
 def O(ms,b,side,tt=None):
  def k(m):
@@ -70,27 +67,27 @@ def O(ms,b,side,tt=None):
  ms.sort(key=k)
  if tt and tt in ms:ms.remove(tt);ms.insert(0,tt)
  return ms
-def Q(b,side,al,be,pl):
+def Q(b,side,al,be):
  N[0]+=1
- if N[0]>C:raise A
+ if N[0]>C:raise X
  st=V(b)if side==0 else-V(b)
  if st>=be:return be
  if st>al:al=st
  for m in O(G(b,side,True),b,side):
-  p=Y(b,m);s=-Q(b,1-side,-be,-al,pl+1);U(b,m,p)
+  p=Y(b,m);s=-Q(b,1-side,-be,-al);U(b,m,p)
   if s>al:al=s
   if al>=be:break
  return al
 def R(b,side,de,al,be,pl):
  N[0]+=1
- if N[0]>C:raise A
+ if N[0]>C:raise X
  a0=al;k=(bytes(b),side,de);e=T.get(k);tt=None
  if e:
   s,fl,tt=e
   if fl==0:return s
   if fl==1 and s>=be:return s
   if fl==2 and s<=al:return s
- if de==0:return Q(b,side,al,be,pl)
+ if de==0:return Q(b,side,al,be)
  ms=G(b,side)
  if not ms:return-W+pl
  O(ms,b,side,tt);best=-I;bm=None
@@ -112,12 +109,13 @@ def B(b,side):
     p=Y(b,m);s=-R(b,1-side,d-1,-I,-al,1);U(b,m,p);sc.append((s,m))
     if s>al:al=s
    sc.sort(key=lambda x:-x[0]);best=sc[0][1];ms=[m for _,m in sc]
-  except A:break
+  except X:break
  return best
 def P(s):
- b=[0]*64;mp={".":0,"b":1,"B":2,"w":3,"W":4}
+ b=[0]*64;mp={".":0,"b":1,"B":2,"w":3,"W":4};A[:]=[]
  for i,ch in enumerate(s.split()[0]):
-  r=i//4;f=(i%4)*2+r%2;b[r*8+f]=mp[ch]
+  r=i//4;f=(i%4)*2+r%2;q=r*8+f;v=mp[ch];b[q]=v
+  if v:A.append(q)
  return b
 def Z(s):return F[s&7]+str((s>>3)+1)
 def H(path,body):
